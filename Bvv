@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>omar's minecraft (-_-)</title>
+<style>
+  :root {
+    --bg: rgba(15, 23, 34, 0.88);
+    --accent: #f2b134;
+    --ink: #f8fafc;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec0ee; font-family: system-ui, -apple-system, sans-serif; color: var(--ink); }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .screen {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(circle, rgba(15,23,34,0.65), rgba(5,10,18,0.92));
+    z-index: 30; text-align: center; padding: 16px;
+  }
+  .screen[hidden] { display: none; }
+  h1 { font-size: clamp(28px, 6vw, 56px); margin: 0; color: var(--accent); text-shadow: 0 5px 0 #7a4b0c; letter-spacing: 2px; }
+  h2 { margin: 0; color: var(--accent); }
+  .sub { color: #cbd5e1; margin: 0; font-size: 14px; }
+  button {
+    font: inherit; font-weight: 700; font-size: 16px; min-width: 210px;
+    padding: 12px 20px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #1b1206; cursor: pointer;
+    box-shadow: 0 4px 0 #8a5d12;
+  }
+  button.alt { background: #334155; color: #fff; box-shadow: 0 4px 0 #1e293b; }
+  button:active { transform: translateY(2px); }
+
+  /* Inventory Panel */
+  #invPanel {
+    width: min(780px, 95vw); max-height: 78vh; overflow-y: auto;
+    background: var(--bg); border: 2px solid #475569; border-radius: 14px;
+    padding: 14px; touch-action: pan-y;
+  }
+  .invTitle { font-size: 14px; font-weight: 700; color: var(--accent); margin: 8px 0 6px; text-align: left; }
+  .invGrid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 6px; touch-action: pan-y;
+  }
+  .invItem {
+    background: rgba(0,0,0,0.45); border: 2px solid #334155; border-radius: 8px;
+    padding: 5px 2px; display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; touch-action: pan-y;
+  }
+  .invItem:hover, .invItem.sel { border-color: var(--accent); background: rgba(242,177,52,0.18); }
+  .invIcon { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 4px; margin-bottom: 3px; }
+  .invName { font-size: 9px; line-height: 1.1; text-align: center; color: #e2e8f0; }
+
+  #invPanel * { touch-action: pan-y; }
+  #invPanel { min-height: 0; }
+  #pause { gap: 10px; }
+
+  #chestPanel { width: min(460px, 95vw); background: var(--bg); border: 2px solid #475569; border-radius: 14px; padding: 4px 10px 10px; }
+  .cGrid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+  .cSlot { aspect-ratio: 1; background: #141a22; border: 2px solid #334155; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .cSlot img { width: 80%; height: 80%; image-rendering: pixelated; }
+
+  #craftPanel { display: flex; gap: 10px; width: min(620px, 96vw); max-height: 94vh; background: var(--bg); border: 2px solid #475569; border-radius: 14px; padding: 4px 10px 10px; }
+  #craftPanel * { touch-action: pan-y; }
+  .craftLeft { flex: 1.3; min-width: 0; overflow-y: auto; }
+  .craftRight { flex: 1; min-width: 0; overflow-y: auto; }
+  .craftRight .cGrid { grid-template-columns: repeat(5, 1fr); }
+  .craftRow { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  #craftGrid { display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; }
+  #craftOut { width: 52px; border-color: var(--accent); }
+  #craftMats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 8px; }
+  .cSlot.picked { border-color: var(--accent); background: rgba(242,177,52,0.3); }
+  #craftPanel button { min-width: 0; width: 100%; padding: 6px; font-size: 13px; }
+  #craftNote { position: absolute; top: 2px; font-size: 12px; font-weight: 700; }
+
+  #inv { gap: 4px; padding: 4px; }
+  #bag { display: flex; gap: 6px; width: min(760px, 98vw); height: min(330px, 80vh); }
+  #bagTabs { display: flex; flex-direction: column; gap: 3px; width: 44px; }
+  #bag #bagTabs button { flex: 1; min-width: 0; min-height: 0; width: 100%; padding: 2px; background: #1d3438; color: #fff; border: 2px solid #3f6b70; border-radius: 8px; }
+  #bag #bagTabs button.on { background: #3f6b70; border-color: var(--accent); }
+  #bagTabs img { width: 24px; height: 24px; image-rendering: pixelated; }
+  .bagPane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #1d3438; border: 2px solid #3f6b70; border-radius: 12px; }
+  #bagTitle { text-align: left; font-weight: 700; }
+  #bagFind { background: #10201f; color: #fff; border: 1px solid #3f6b70; border-radius: 6px; padding: 5px; }
+  #bagList { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; align-content: start; touch-action: pan-y; }
+  #bagList * { touch-action: pan-y; }
+  .bagCraft { align-items: center; justify-content: center; }
+  #bagGrid { display: grid; grid-template-columns: repeat(2, 52px); gap: 3px; }
+  #bagOut { width: 52px; }
+  #bagBar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(400px, 90vw); }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #hud[hidden] { display: none; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #fff; mix-blend-mode: difference; }
+  #crosshair::before { left: 7px; top: 0; width: 2px; height: 16px; }
+  #crosshair::after { top: 7px; left: 0; width: 16px; height: 2px; }
+
+  #info, #fps {
+    position: absolute; top: 8px; background: rgba(0,0,0,0.45);
+    padding: 4px 8px; border-radius: 6px; font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  #info { left: 8px; }
+  #fps { right: 8px; color: #4ade80; font-weight: 700; }
+
+  #hotbar {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px;
+    background: rgba(14, 20, 28, 0.85);
+    border: 2px solid #2d3748;
+    padding: 5px 7px; border-radius: 10px;
+    pointer-events: auto; z-index: 15;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .slot {
+    width: 40px; height: 40px;
+    border: 2px solid #2a3342; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+    background: #141a22;
+  }
+  .slot.active {
+    border-color: #f6c453;
+    box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.5);
+  }
+  .slot .slotImg { width: 26px; height: 26px; image-rendering: pixelated; border-radius: 2px; }
+  .slot .key { position: absolute; top: 1px; left: 3px; font-size: 9px; font-weight: 700; color: #cbd5e1; text-shadow: 0 1px 2px #000; z-index: 2; }
+
+  #msg {
+    position: absolute; top: 16%; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.72); padding: 6px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 13px; opacity: 0; transition: opacity 0.25s; white-space: nowrap;
+  }
+  #msg.on { opacity: 1; }
+
+  /* Touch Controls (Screenshot style) */
+  #touch { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+  #touch[hidden] { display: none; }
+  #lookArea { position: absolute; inset: 0; pointer-events: auto; }
+
+  .ctrlBox {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    transform-origin: center center;
+  }
+  .ctrlBox.editing {
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    border-radius: 8px;
+    background: rgba(120, 115, 100, 0.28);
+  }
+  .ctrlBox.selectedCtrl {
+    outline: 2px solid #f6c453;
+    background: rgba(246, 196, 83, 0.22);
+  }
+
+  #stickBox { width: 104px; height: 104px; }
+  #stick {
+    width: 100%; height: 100%;
+    border-radius: 8px;
+    background: rgba(110, 102, 88, 0.32);
+    border: 2px solid rgba(92, 62, 36, 0.65);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #knob {
+    width: 44px; height: 44px;
+    border-radius: 6px;
+    background: #8b5a2b;
+    border: 2px solid #5c3818;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.35);
+    image-rendering: pixelated;
+    transition: transform 0.04s linear;
+  }
+
+  .mcBtn {
+    min-width: 0; width: 100%; height: 100%; padding: 0;
+    border-radius: 8px;
+    background: rgba(115, 110, 98, 0.42);
+    border: 2px solid rgba(45, 42, 36, 0.72);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.16), inset 0 -2px 0 rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(245, 242, 232, 0.88);
+  }
+  .mcBtn:active { transform: none; background: rgba(145, 140, 125, 0.58); }
+  .mcBtn svg { width: 62%; height: 62%; image-rendering: pixelated; }
+
+  #hitBox   { width: 64px; height: 64px; }
+  #placeBox { width: 60px; height: 60px; }
+  #jumpBox  { width: 60px; height: 60px; }
+  #crouchBox{ width: 52px; height: 52px; }
+
+  #invBox   { width: 42px; height: 34px; }
+  #flyBox   { width: 44px; height: 34px; }
+  #editBox  { width: 34px; height: 34px; }
+  #pauseBox { width: 34px; height: 34px; }
+
+  /* Screenshot-style Layout Editor Overlay */
+  #layoutPrompt {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 26;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #layoutPrompt[hidden] { display: none; }
+
+  #layoutBottomBar {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  #layoutBottomBar[hidden] { display: none; }
+
+  #sizeRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(20, 20, 20, 0.85);
+    border: 2px solid #111;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  #sizeRow button.sbtn {
+    min-width: 0; padding: 3px 8px; font-size: 12px; border-radius: 0;
+    background: #8c8c8c; color: #111; border: 2px solid #222; box-shadow: none;
+  }
+
+  #mcActionRow {
+    display: flex;
+    gap: 8px;
+    background: #141414;
+    border: 2px solid #090909;
+    padding: 3px;
+  }
+  .mcFlatBtn {
+    min-width: 150px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 0;
+    background: #9e9e9e;
+    color: #181818;
+    border-top: 2px solid #cfcfcf;
+    border-left: 2px solid #cfcfcf;
+    border-right: 2px solid #555555;
+    border-bottom: 2px solid #555555;
+    box-shadow: none;
+  }
+  .mcFlatBtn:active {
+    transform: none;
+    background: #7c7c7c;
+    border-top: 2px solid #555555;
+    border-left: 2px solid #555555;
+    border-right: 2px solid #cfcfcf;
+    border-bottom: 2px solid #cfcfcf;
+  }
+
+  @media (max-width: 520px) {
+    .slot { width: 34px; height: 34px; }
+    .slot .slotImg { width: 22px; height: 22px; }
+    .mcFlatBtn { min-width: 118px; padding: 7px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="start" class="screen">
+  <h1>omar's minecraft (-_-)</h1>
+  <p class="sub">Touch Layout Editor • Textured Hotbar • Mobile & PC</p>
+  <button id="bStart">Start Game</button>
+  <button id="bCreative" class="alt">Creative Flight Mode</button>
+</div>
+
+<div id="inv" class="screen" hidden>
+  <div id="bag">
+    <div id="bagTabs"><button id="bInvClose">✕</button></div>
+    <div class="bagPane">
+      <div id="bagTitle"></div>
+      <input id="bagFind" placeholder="Search" autocomplete="off">
+      <div id="bagList"></div>
+    </div>
+    <div class="bagPane bagCraft">
+      <div>Crafting</div>
+      <div id="bagGrid"></div>
+      <b>⬇</b>
+      <div id="bagOut" class="cSlot"></div>
+    </div>
+  </div>
+  <div id="bagBar"></div>
+  <div hidden><div id="toolGrid"></div><div id="blockGrid"></div></div>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <h2>Paused</h2>
+  <button id="bResume">Resume</button>
+  <button id="bFog" class="alt">Fog / FPS: Balanced</button>
+  <button id="bPauseEdit" class="alt">Edit Buttons</button>
+  <button id="bMenu" class="alt">Main Menu</button>
+</div>
+
+<div id="layoutPrompt" hidden>Touch and drag to reposition a button</div>
+
+<div id="layoutBottomBar" hidden>
+  <div id="sizeRow">
+    <span id="selCtrlName">Sword</span>
+    <button class="sbtn" id="bSizeDown">-</button>
+    <input id="sizeRange" type="range" min="0.6" max="1.75" step="0.05" value="1" style="width:90px">
+    <button class="sbtn" id="bSizeUp">+</button>
+  </div>
+  <div id="mcActionRow">
+    <button class="mcFlatBtn" id="bResetLayout">Reset Default</button>
+    <button class="mcFlatBtn" id="bDoneLayout">Done</button>
+  </div>
+</div>
+
+<div id="touch" hidden>
+  <div id="lookArea"></div>
+
+  <div id="stickBox" class="ctrlBox" data-ctrl="stick" data-label="Move Pad">
+    <div id="stick"><div id="knob"></div></div>
+  </div>
+
+  <div id="hitBox" class="ctrlBox" data-ctrl="hit" data-label="Sword">
+    <button class="mcBtn" id="tbHit" aria-label="Break">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#6b4220" d="M3 12h1v1H3zm1-1h1v1H4zm1-1h1v1H5z"/>
+        <path fill="#9aa5b1" d="M5 9h1v1H5zm1 1h1v1H6zm1-1h1v1H7z"/>
+        <path fill="#e2e8f0" d="M7 8h1v1H7zm1-1h1v1H8zm1-1h1v1H9zm1-1h1v1h-1zm1-1h1v1h-1zm1-1h1v1h-1z"/>
+        <path fill="#cbd5e1" d="M8 8h1v1H8zm1-1h1v1H9zm1-1h1v1h-1zm1-1h1v1h-1zm1-1h1v1h-1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="placeBox" class="ctrlBox" data-ctrl="place" data-label="Place (+)">
+    <button class="mcBtn" id="tbPlace" aria-label="Place">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f8fafc" d="M7 3h2v4h4v2H9v4H7V9H3V7h4z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="jumpBox" class="ctrlBox" data-ctrl="jump" data-label="Jump">
+    <button class="mcBtn" id="tbJump" aria-label="Jump">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f8fafc" d="M7 3h2v1H7zm-1 1h4v1H6zm-1 1h6v1H5zm2 1h2v7H7z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="crouchBox" class="ctrlBox" data-ctrl="crouch" data-label="Down / Fly">
+    <button class="mcBtn" id="tbCrouch" aria-label="Crouch">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f8fafc" d="M7 3h2v7H7zm-2 6h6v1H5zm1 1h4v1H6zm1 1h2v1H7z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="invBox" class="ctrlBox" data-ctrl="inv" data-label="Inventory">
+    <button class="mcBtn" id="tbInv" style="font-size:15px">🎒</button>
+  </div>
+  <div id="flyBox" class="ctrlBox" data-ctrl="fly" data-label="Fly Mode">
+    <button class="mcBtn" id="tbFly" style="font-size:11px;font-weight:800" hidden>FLY</button>
+  </div>
+  <div id="editBox" class="ctrlBox" data-ctrl="edit" data-label="Edit Layout">
+    <button class="mcBtn" id="tbEdit" style="font-size:15px">⚙</button>
+  </div>
+  <div id="pauseBox" class="ctrlBox" data-ctrl="pause" data-label="Pause">
+    <button class="mcBtn" id="tbPause" style="font-size:10px;font-weight:800">❚❚</button>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="crosshair"></div>
+  <div id="info"></div>
+  <div id="fps">FPS: --</div>
+  <div id="hotbar"></div>
+  <div id="msg"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const CS = 16, CH = 48, SEA = 12;
+  const AIR = 0, WATER = 99;
+
+  const BLOCK_DEFS = [
+    { id: 1,  name: 'Stone',          c: '#7f8389', pat: 'noise' },
+    { id: 2,  name: 'Granite',        c: '#9a6b5a', pat: 'speck', c2: '#c59d8d' },
+    { id: 3,  name: 'Polished Granite',c: '#a27260', pat: 'brick' },
+    { id: 4,  name: 'Diorite',        c: '#d4d4d4', pat: 'speck', c2: '#7a7a7a' },
+    { id: 5,  name: 'Andesite',       c: '#848688', pat: 'speck', c2: '#636568' },
+    { id: 6,  name: 'Grass Block',    c: '#5a9b3a', pat: 'grass' },
+    { id: 7,  name: 'Dirt',           c: '#7a5230', pat: 'noise' },
+    { id: 8,  name: 'Cobblestone',    c: '#6e7075', pat: 'cobble' },
+    { id: 9,  name: 'Oak Planks',     c: '#b58d52', pat: 'plank' },
+    { id: 10, name: 'Spruce Planks',  c: '#6e4e2a', pat: 'plank' },
+    { id: 11, name: 'Birch Planks',   c: '#d8cb97', pat: 'plank' },
+    { id: 12, name: 'Jungle Planks',  c: '#a36e4c', pat: 'plank' },
+    { id: 13, name: 'Acacia Planks',  c: '#b35b32', pat: 'plank' },
+    { id: 14, name: 'Dark Oak Planks',c: '#402914', pat: 'plank' },
+    { id: 15, name: 'Bedrock',        c: '#34363a', pat: 'cobble' },
+    { id: 16, name: 'Sand',           c: '#dfd08f', pat: 'noise' },
+    { id: 17, name: 'Red Sand',       c: '#b45a28', pat: 'noise' },
+    { id: 18, name: 'Gravel',         c: '#888585', pat: 'speck', c2: '#5d5a5a' },
+    { id: 19, name: 'Gold Ore',       c: '#7f8389', pat: 'ore', c2: '#f5d042' },
+    { id: 20, name: 'Iron Ore',       c: '#7f8389', pat: 'ore', c2: '#d9b392' },
+    { id: 21, name: 'Coal Ore',       c: '#7f8389', pat: 'ore', c2: '#222428' },
+    { id: 22, name: 'Oak Log',        c: '#6c5132', pat: 'log' },
+    { id: 23, name: 'Spruce Log',     c: '#3d2b18', pat: 'log' },
+    { id: 24, name: 'Birch Log',      c: '#e2dfd7', pat: 'log' },
+    { id: 25, name: 'Sponge',         c: '#c9c44b', pat: 'speck', c2: '#8a8625' },
+    { id: 26, name: 'Glass',          c: '#a8e4ff', pat: 'glass', trans: true },
+    { id: 27, name: 'Lapis Ore',      c: '#7f8389', pat: 'ore', c2: '#2255cc' },
+    { id: 28, name: 'Lapis Block',    c: '#2252b3', pat: 'noise' },
+    { id: 29, name: 'Sandstone',      c: '#dfd1a0', pat: 'plank' },
+    { id: 30, name: 'White Wool',     c: '#e8e8e8', pat: 'wool' },
+    { id: 31, name: 'Orange Wool',    c: '#e07b28', pat: 'wool' },
+    { id: 32, name: 'Purple Wool',    c: '#a333b5', pat: 'wool' },
+    { id: 33, name: 'Blue Wool',      c: '#2e9ad1', pat: 'wool' },
+    { id: 34, name: 'Yellow Wool',    c: '#e6c229', pat: 'wool' },
+    { id: 35, name: 'Green Wool',     c: '#5eb528', pat: 'wool' },
+    { id: 36, name: 'Pink Wool',      c: '#e084a8', pat: 'wool' },
+    { id: 37, name: 'Black Wool',     c: '#25272b', pat: 'wool' },
+    { id: 38, name: 'Leaves',         c: '#3b7d2c', pat: 'leaf', trans: true },
+    { id: 39, name: "Mossy Cobblestone", c: '#6e7075', pat: 'cobble' },
+    { id: 40, name: "Furnace", c: '#7a7c80', pat: 'cobble' },
+    { id: 41, name: "Diamond Ore", c: '#7f8389', pat: 'ore', c2: '#4fe3e0' },
+    { id: 42, name: "Coal Block", c: '#1d1e22', pat: 'noise' },
+    { id: 43, name: "Snow Block", c: '#eef2f4', pat: 'noise' },
+    { id: 44, name: "TNT", c: '#c8372d', pat: 'noise' },
+    { id: 45, name: "Diamond Block", c: '#62dcd8', pat: 'metal' },
+    { id: 46, name: "Iron Block", c: '#dcdedf', pat: 'metal' },
+    { id: 47, name: "Gold Block", c: '#f4d63e', pat: 'metal' },
+    { id: 48, name: "Crafting Table", c: '#b58d52', pat: 'plank' },
+    { id: 49, name: "Chest", c: '#a8732c', pat: 'plank' },
+    { id: 50, name: "Obsidian", c: '#1b1230', pat: 'speck', c2: '#3a2860' },
+    { id: 51, name: "Netherrack", c: '#7a2e34', pat: 'speck', c2: '#a4474d' },
+    { id: 52, name: "Deepslate", c: '#2e3442', pat: 'noise' },
+    { id: 53, name: "Magma Block", c: '#8a2f0c', pat: 'speck', c2: '#ff9a1f' },
+    { id: 54, name: "Birch Leaves", c: '#6d9a45', pat: 'leaf', trans: true },
+    { id: 55, name: "Spruce Leaves", c: '#2f5b3a', pat: 'leaf', trans: true },
+    { id: 56, name: "Glowstone", c: '#a8743a', pat: 'speck', c2: '#ffe59a' },
+    { id: 57, name: "Bricks", c: '#a4533f', pat: 'bricks' },
+    { id: 58, name: "Pumpkin", c: '#d98a1c', pat: 'log' },
+    { id: 59, name: "Jack o'Lantern", c: '#d98a1c', pat: 'log' },
+  ];
+  const blockMap = new Map(BLOCK_DEFS.map(b => [b.id, b]));
+  const EXTRA = [[6,'top'], [22,'top'], [23,'top'], [24,'top'], [40,'top'], [40,'front'], [44,'top'], [48,'top'], [48,'front'],
+    [49,'top'], [49,'front'], [58,'top'], [59,'top'], [59,'front']];
+  const NT = BLOCK_DEFS.length + 1 + EXTRA.length; // blocks, water, extra faces
+  function tileFor(id, face) {
+    if (face === 'bottom') {
+      if (id === 6) return tileFor(7, 'side');
+      face = 'top';
+    }
+    const i = EXTRA.findIndex(e => e[0] === id && e[1] === face);
+    return i >= 0 ? BLOCK_DEFS.length + 1 + i : BLOCK_DEFS.findIndex(b => b.id === id);
+  }
+
+  const MATS = [
+    { key: 'iron',    name: 'Iron',    c: '#e2e8f0', dark: '#64748b' },
+    { key: 'wooden',  name: 'Wooden',  c: '#a16207', dark: '#5c3704' },
+    { key: 'golden',  name: 'Golden',  c: '#facc15', dark: '#854d0e' },
+    { key: 'diamond', name: 'Diamond', c: '#2dd4bf', dark: '#0f766e' },
+    { key: 'stone',   name: 'Stone',   c: '#94a3b8', dark: '#475569' },
+  ];
+  const KINDS = [
+    { key: 'sword',   name: 'Sword' },
+    { key: 'axe',     name: 'Axe' },
+    { key: 'pickaxe', name: 'Pickaxe' },
+    { key: 'hoe',     name: 'Hoe' },
+    { key: 'shovel',  name: 'Shovel' },
+  ];
+  const TOOL_DEFS = [];
+  KINDS.forEach(k => MATS.forEach(m => {
+    TOOL_DEFS.push({
+      type: 'tool', id: `${m.key}_${k.key}`, name: `${m.name} ${k.name}`,
+      kind: k.key, c: m.c, dark: m.dark, iconUrl: makeToolIcon(k.key, m.c, m.dark)
+    });
+  }));
+  const toolMap = new Map(TOOL_DEFS.map(t => [t.id, t]));
+
+  const isOpaque = id => id !== AIR && id !== WATER && id !== 26 && id !== 38;
+  const isSolid  = id => id !== AIR && id !== WATER;
+
+  const PERF_LEVELS = [
+    { name: 'Ultra',     rd: 4, fog: 56, pr: Math.min(devicePixelRatio, 1.5) },
+    { name: 'Balanced',  rd: 3, fog: 40, pr: 1 },
+    { name: 'High FPS',  rd: 2, fog: 26, pr: 0.9 },
+    { name: 'Turbo FPS', rd: 1, fog: 15, pr: 0.75 },
+  ];
+  let perfIdx = 1;
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('c');
+  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  let started = false, paused = false, invOpen = false, editLayout = false, creative = false, flying = false;
+  let selSlot = 0, yaw = 0, pitch = 0, lastSpace = 0, msgTimer = 0;
+  const SEED = (Math.random() * 1e9) | 0;
+  const keys = {};
+  const stick = { x: 0, y: 0 };
+  const chunks = new Map();
+  const player = { pos: new THREE.Vector3(8, 22, 8), vel: new THREE.Vector3(), onGround: false, w: 0.6, h: 1.75 };
+
+  // --- DÜĞME KONUM & BOYUT YÖNETİMİ (GÖRSELDEKİ YERLEŞİM) ---
+  const STORAGE_KEY = 'minicraft_ctrl_layout_v3';
+  const ctrlBoxes = Array.from(document.querySelectorAll('.ctrlBox'));
+  let selectedCtrlBox = $('hitBox') || ctrlBoxes[0] || null;
+  let customLayout = {};
+
+  function computeDefaultLayouts() {
+    const w = innerWidth, h = innerHeight;
+    return {
+      stick:  { x: 34,                y: Math.max(20, h - 156), scale: 1 },
+      hit:    { x: Math.max(16, w - 168), y: Math.max(20, h * 0.36), scale: 1 },
+      place:  { x: Math.max(16, w - 84),  y: Math.max(20, h * 0.24), scale: 1 },
+      crouch: { x: Math.max(16, w - 76),  y: Math.max(20, h * 0.48), scale: 1 },
+      jump:   { x: Math.max(16, w - 84),  y: Math.max(20, h - 122), scale: 1 },
+      inv:    { x: Math.max(10, w - 166), y: 26, scale: 1 },
+      fly:    { x: Math.max(10, w - 120), y: 26, scale: 1 },
+      edit:   { x: Math.max(10, w - 74),  y: 26, scale: 1 },
+      pause:  { x: Math.max(10, w - 38),  y: 26, scale: 1 },
+    };
+  }
+  function applyLayout() {
+    ctrlBoxes.forEach(box => {
+      const key = box.dataset.ctrl;
+      const cfg = customLayout[key];
+      if (!cfg) return;
+      box.style.transform = `translate(${cfg.x}px, ${cfg.y}px) scale(${cfg.scale})`;
+      box.classList.toggle('editing', editLayout);
+      box.classList.toggle('selectedCtrl', editLayout && box === selectedCtrlBox);
+    });
+    if (selectedCtrlBox) {
+      const cfg = customLayout[selectedCtrlBox.dataset.ctrl];
+      $('sizeRange').value = cfg.scale;
+      $('selCtrlName').textContent = `${selectedCtrlBox.dataset.label} (${Math.round(cfg.scale * 100)}%)`;
+    }
+  }
+  function saveLayout() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customLayout)); } catch (_) {}
+  }
+  function loadLayout() {
+    customLayout = computeDefaultLayouts();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        for (const k in parsed) {
+          if (customLayout[k]) {
+            customLayout[k] = {
+              x: Number.isFinite(Number(parsed[k].x)) ? Number(parsed[k].x) : customLayout[k].x,
+              y: Number.isFinite(Number(parsed[k].y)) ? Number(parsed[k].y) : customLayout[k].y,
+              scale: Math.max(0.6, Math.min(1.75, Number(parsed[k].scale) || 1))
+            };
+          }
+        }
+      }
+    } catch (_) {}
+    applyLayout();
+  }
+  function setEditMode(on) {
+    editLayout = on;
+    paused = false;
+    $('layoutPrompt').hidden = !on;
+    $('layoutBottomBar').hidden = !on;
+    stickId = null; lookId = null;
+    stick.x = 0; stick.y = 0; knobEl.style.transform = '';
+    applyLayout();
+    syncUI();
+    if (!on) {
+      saveLayout();
+      showMsg('Layout saved');
+    }
+  }
+
+  const hex2rgb = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  function hash(x, z, s) {
+    let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(s, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+
+  // face: 'top' = grass from above; otherwise dirt, or the side of a grass block
+  function drawSoilTile(ctx, ox, oy, isGrass, face) {
+    const dirt = ['#5a3d28','#79553a','#79553a','#8a6142','#966c4a','#966c4a','#b9855c'];
+    const green = ['#5e9d34','#6db33f','#6db33f','#7ac04a','#7ac04a','#8fce5e','#a8dc7a'];
+    const pick = (pal, x, y, s) => pal[Math.floor(hash(x, y, s) * pal.length) % pal.length];
+    for (let x = 0; x < 16; x++) {
+      const edge = 3 + Math.floor(hash(x, 3, 909) * 3) - (hash(x, 9, 911) > 0.75 ? 1 : 0); // uneven grass fringe
+      for (let y = 0; y < 16; y++) {
+        let col = pick(dirt, x, y, 501);
+        if (hash(x, y, 733) > 0.955) col = '#7d7d7d'; // small stones
+        if (isGrass) {
+          if (face === 'top' || y < edge) col = pick(green, x, y, face === 'top' ? 611 : 612);
+          else if (y === edge) col = '#4a3020'; // shadow under the grass
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  }
+
+  // details drawn on top of the base pattern
+  function decorate(ctx, ox, oy, id, face) {
+    const R = (c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(ox + x, oy + y, w, h); };
+    const frame = c => { R(c,0,0,16,1); R(c,0,15,16,1); R(c,0,0,1,16); R(c,15,0,1,16); };
+    const dots = (c, seed, limit) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (hash(x >> 1, y >> 1, seed) > limit) R(c, x, y); };
+    if ((id === 22 || id === 23 || id === 24) && face === 'top') {
+      const [wood, ring] = id === 23 ? ['#8a6738','#5c4222'] : id === 24 ? ['#e3d3a0','#b9a46c'] : ['#b8945a','#8a6a3a'];
+      R(id === 24 ? '#dcd9d0' : id === 23 ? '#3d2b18' : '#6c5132', 0, 0, 16, 16);
+      [[1, wood], [3, ring], [4, wood], [6, ring], [7, wood]].forEach(([m, c]) => R(c, m, m, 16 - 2 * m, 16 - 2 * m));
+    } else if (id === 24) {
+      R('#e2dfd7', 0, 0, 16, 16);
+      [[1,2,4],[9,4,5],[3,7,3],[11,9,4],[0,12,5],[8,13,3]].forEach(([x,y,w]) => R('#33322f', x, y, w, 1));
+    } else if (id === 39) dots('#5f8a3c', 41, 0.68);
+    else if (id === 40) {
+      frame('#4a4c50');
+      if (face === 'front') { R('#3a3c40',3,2,10,4); R('#161616',4,3,8,2); R('#2a2a2c',3,8,10,6); R('#111',4,9,8,4); }
+    } else if (id === 44) {
+      if (face === 'top') { R('#d9c9a3',1,1,14,14); R('#2a2a2a',6,6,4,4); R('#b8372d',7,7,2,2); }
+      else {
+        for (let x = 3; x < 16; x += 4) R('#8e241c', x, 0, 1, 16);
+        R('#e8e4d8',0,5,16,6);
+        [[1,6,3,1],[2,7,1,3],[6,6,1,4],[9,6,1,4],[7,7,1,1],[8,8,1,1],[11,6,3,1],[12,7,1,3]].forEach(a => R('#222', ...a));
+      }
+    } else if (id === 48) {
+      if (face === 'top') { frame('#5c3a18'); [3,6,9,12].forEach(i => { R('#5c3a18',i,3,1,10); R('#5c3a18',3,i,10,1); }); }
+      else {
+        R('#d0a060',0,0,16,3); R('#5c3a18',0,3,16,1); R('#5c3a18',0,0,2,16); R('#5c3a18',14,0,2,16);
+        if (face === 'front') { R('#c9c9c9',4,6,2,5); R('#3b2a18',4,11,2,3); R('#c9c9c9',9,6,4,2); R('#3b2a18',10,8,2,6); }
+      }
+    } else if (id === 49) {
+      frame('#3b2408'); R('#3b2408',0,5,16,1);
+      if (face === 'front') { R('#3b2408',6,4,4,5); R('#d8d8d8',7,5,2,3); }
+    } else if (id === 46 || id === 47 || id === 45) {
+      const [hi, lo] = id === 45 ? ['#c5fbf8','#2b9f9c'] : id === 46 ? ['#ffffff','#a9abad'] : ['#fff6a8','#b8901c'];
+      R(hi,0,0,16,1); R(hi,0,0,1,16); R(lo,0,15,16,1); R(lo,15,0,1,16);
+      if (id === 46) [5,10].forEach(y => R(lo,1,y,14,1)); else [[3,4],[4,3],[10,11],[11,10]].forEach(a => R(hi, ...a));
+    } else if (id === 53) dots('#ffd23d', 57, 0.82);
+    else if (id === 57) {
+      R('#d6c3b6',0,0,16,16);
+      for (let r = 0; r < 4; r++) for (let x = (r % 2) * 4 - 8; x < 16; x += 8) {
+        const a = Math.max(0, x), b = Math.min(16, x + 7);
+        if (b > a) R('#a4533f', a, r * 4, b - a, 3);
+      }
+    } else if (id === 58 || id === 59) {
+      if (face === 'top') { frame('#a5630f'); R('#5d7a2a',6,6,4,4); }
+      else if (face === 'front' && (id === 59 || id === 58)) {
+        const c = id === 59 ? '#ffe66b' : '#4a2a05';
+        R(c,3,4,3,3); R(c,10,4,3,3); R(c,3,10,10,2); R(c,5,12,2,1); R(c,9,12,2,1);
+      }
+    }
+  }
+
+  function drawBlockTile(ctx, ox, oy, def, idx) {
+    if (def.id === 6 || def.id === 7) { drawSoilTile(ctx, ox, oy, def.id === 6, 'side'); return; }
+    const after = () => { if (def.id !== 58) decorate(ctx, ox, oy, def.id, 'side'); };
+    const [br, bg, bb] = hex2rgb(def.c);
+    const [cr, cg, cb] = def.c2 ? hex2rgb(def.c2) : [br, bg, bb];
+    const cl = v => Math.max(0, Math.min(255, Math.round(v)));
+    const img = ctx.createImageData(16, 16);
+    const d = img.data;
+
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const n = (hash(x, y, idx + 11) - 0.5) * 32;
+        let r = br + n, g = bg + n, b = bb + n, a = 255;
+
+        if (def.pat === 'speck' && hash(x, y, idx + 77) > 0.72) { r = cr; g = cg; b = cb; }
+        else if (def.pat === 'ore' && (x > 2 && x < 13 && y > 2 && y < 13) && hash(x, y, idx + 55) > 0.80) { r = cr; g = cg; b = cb; }
+        else if (def.pat === 'plank' && (y % 4 === 0)) { r -= 32; g -= 28; b -= 22; }
+        else if (def.pat === 'log' && (x % 4 === 0)) { r -= 28; g -= 24; b -= 20; }
+        else if (def.pat === 'cobble' && (x % 5 === 0 || y % 4 === 0)) { r -= 28; g -= 28; b -= 28; }
+        else if (def.pat === 'brick' && (y % 4 === 0 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 0)) { r += 25; g += 22; b += 20; }
+        else if (def.pat === 'grass' && y >= 5) { r = 122 + n * 0.6; g = 84 + n * 0.5; b = 50 + n * 0.4; }
+        else if (def.pat === 'glass') { a = (x === 0 || y === 0 || x === 15 || y === 15) ? 230 : 75; }
+        else if (def.pat === 'leaf' && hash(x, y, idx + 33) < 0.25) { a = 0; }
+        else if (def.pat === 'wool') { const w = (x + y) % 2 === 0 ? 8 : -8; r += w; g += w; b += w; }
+
+        const i = (y * 16 + x) * 4;
+        d[i] = cl(r); d[i + 1] = cl(g); d[i + 2] = cl(b); d[i + 3] = a;
+      }
+    }
+    ctx.putImageData(img, ox, oy);
+    after();
+  }
+
+  const blockIconCache = new Map();
+  function getBlockIconUrl(def, idx) {
+    if (blockIconCache.has(def.id)) return blockIconCache.get(def.id);
+    const tCv = document.createElement('canvas');
+    tCv.width = 16; tCv.height = 16;
+    drawBlockTile(tCv.getContext('2d'), 0, 0, def, idx);
+
+    const cv = document.createElement('canvas');
+    cv.width = 32; cv.height = 32;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(16, 3); ctx.lineTo(29, 10); ctx.lineTo(16, 17); ctx.lineTo(3, 10);
+    ctx.closePath(); ctx.clip();
+    const faceCv = face => {
+      const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+      const g = c.getContext('2d');
+      if (def.id === 6 && face === 'top') drawSoilTile(g, 0, 0, true, 'top');
+      else {
+        drawBlockTile(g, 0, 0, def, idx);
+        if (EXTRA.some(e => e[0] === def.id && e[1] === face)) decorate(g, 0, 0, def.id, face);
+      }
+      return c;
+    };
+    ctx.drawImage(faceCv('top'), 3, 3, 26, 14);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(3, 10); ctx.lineTo(16, 17); ctx.lineTo(16, 29); ctx.lineTo(3, 22);
+    ctx.closePath(); ctx.clip();
+    ctx.drawImage(tCv, 3, 10, 13, 19);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(16, 17); ctx.lineTo(29, 10); ctx.lineTo(29, 22); ctx.lineTo(16, 29);
+    ctx.closePath(); ctx.clip();
+    ctx.drawImage(faceCv('front'), 16, 10, 13, 19);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(16, 3); ctx.lineTo(29, 10); ctx.lineTo(29, 22);
+    ctx.lineTo(16, 29); ctx.lineTo(3, 22); ctx.lineTo(3, 10);
+    ctx.closePath(); ctx.stroke();
+
+    const url = cv.toDataURL();
+    blockIconCache.set(def.id, url);
+    return url;
+  }
+
+  function makeToolIcon(kind, color, dark) {
+    const cv = document.createElement('canvas');
+    cv.width = 16; cv.height = 16;
+    const ctx = cv.getContext('2d');
+    const px = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
+    const wood = '#7c4d25', woodDark = '#4a2b10', guard = '#94a3b8';
+
+    for (let i = 0; i < 8; i++) {
+      px(3 + i, 12 - i, wood);
+      if (i > 0) px(4 + i, 12 - i, woodDark);
+    }
+
+    if (kind === 'sword') {
+      px(6, 8, guard); px(7, 9, guard); px(5, 7, guard);
+      for (let i = 0; i < 6; i++) { px(8 + i, 7 - i, color); px(9 + i, 7 - i, dark); }
+      px(14, 1, color);
+    } else if (kind === 'pickaxe') {
+      for (let x = 7; x <= 14; x++) px(x, 2, color);
+      px(6, 3, color); px(14, 3, dark); px(5, 4, dark); px(14, 4, dark); px(13, 5, dark);
+    } else if (kind === 'axe') {
+      px(10, 2, color); px(11, 2, color); px(12, 3, color); px(12, 4, color); px(12, 5, color); px(11, 6, dark);
+      px(10, 3, color); px(10, 4, color); px(10, 5, color);
+    } else if (kind === 'hoe') {
+      for (let x = 8; x <= 14; x++) px(x, 2, color);
+      px(14, 3, dark); px(14, 4, dark);
+    } else if (kind === 'shovel') {
+      px(11, 2, color); px(12, 2, color); px(13, 3, color); px(12, 3, color); px(13, 4, dark); px(11, 4, dark);
+    }
+
+    const out = document.createElement('canvas');
+    out.width = 32; out.height = 32;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(cv, 0, 0, 32, 32);
+    return out.toDataURL();
+  }
+
+  function createAtlas() {
+    const cv = document.createElement('canvas');
+    cv.width = 16 * NT; cv.height = 16;
+    const ctx = cv.getContext('2d');
+    BLOCK_DEFS.forEach((def, idx) => drawBlockTile(ctx, idx * 16, 0, def, idx));
+    const wi = BLOCK_DEFS.length;
+    ctx.fillStyle = 'rgba(56, 130, 225, 0.72)';
+    ctx.fillRect(wi * 16, 0, 16, 16);
+    EXTRA.forEach(([id, face], i) => {
+      const ox = (wi + 1 + i) * 16, def = blockMap.get(id);
+      if (id === 6) { drawSoilTile(ctx, ox, 0, true, 'top'); return; }
+      drawBlockTile(ctx, ox, 0, def, BLOCK_DEFS.indexOf(def));
+      decorate(ctx, ox, 0, id, face);
+    });
+    const tex = new THREE.CanvasTexture(cv);
+    tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    return tex;
+  }
+
+  const hotbar = [
+    { type: 'block', id: 15 },
+    { type: 'block', id: 7 },
+    { type: 'block', id: 1 },
+    { type: 'block', id: 9 },
+    { type: 'block', id: 26 },
+    { type: 'tool',  id: 'diamond_pickaxe' },
+    { type: 'tool',  id: 'diamond_sword' },
+    { type: 'tool',  id: 'golden_axe' },
+  ];
+
+  function vnoise(x, z, s) {
+    const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+    const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+    return (hash(xi, zi, s) + (hash(xi+1, zi, s) - hash(xi, zi, s)) * u) * (1 - v)
+         + (hash(xi, zi+1, s) + (hash(xi+1, zi+1, s) - hash(xi, zi+1, s)) * u) * v;
+  }
+  function heightAt(x, z) {
+    const n = vnoise(x * 0.035, z * 0.035, SEED), n2 = vnoise(x * 0.09, z * 0.09, SEED + 7);
+    return Math.max(4, Math.min(CH - 10, Math.round(13 + (n - 0.45) * 18 + (n2 - 0.5) * 5)));
+  }
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x8fd0ff);
+  scene.fog = new THREE.Fog(0x8fd0ff, 16, 40);
+  const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 42); // nothing beyond the fog is drawn
+  camera.rotation.order = 'YXZ';
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(PERF_LEVELS[perfIdx].pr);
+
+  const atlas = createAtlas();
+  const solidMat = new THREE.MeshBasicMaterial({ map: atlas, vertexColors: true });
+  const transMat = new THREE.MeshBasicMaterial({ map: atlas, vertexColors: true, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide });
+  const hl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01,1.01,1.01)), new THREE.LineBasicMaterial({ color: 0x000000 }));
+  hl.visible = false; scene.add(hl);
+
+  const cKey = (cx, cz) => `${cx},${cz}`;
+  const bIdx = (lx, y, lz) => lx + CS * (lz + CS * y);
+  function getBlock(x, y, z) {
+    if (y < 0) return 15; if (y >= CH) return AIR;
+    const cx = Math.floor(x / CS), cz = Math.floor(z / CS), c = chunks.get(cKey(cx, cz));
+    return c ? c.data[bIdx(x - cx * CS, y, z - cz * CS)] : AIR;
+  }
+  function markDirty(cx, cz) { const c = chunks.get(cKey(cx, cz)); if (c) c.dirty = true; }
+  function setBlock(x, y, z, id) {
+    if (y < 0 || y >= CH) return false;
+    const cx = Math.floor(x / CS), cz = Math.floor(z / CS), c = chunks.get(cKey(cx, cz));
+    if (!c) return false;
+    const lx = x - cx * CS, lz = z - cz * CS;
+    c.data[bIdx(lx, y, lz)] = id; c.dirty = true;
+    if (lx === 0) markDirty(cx - 1, cz); if (lx === CS - 1) markDirty(cx + 1, cz);
+    if (lz === 0) markDirty(cx, cz - 1); if (lz === CS - 1) markDirty(cx, cz + 1);
+    return true;
+  }
+  function genChunk(cx, cz) {
+    const k = cKey(cx, cz); if (chunks.has(k)) return chunks.get(k);
+    const data = new Uint8Array(CS * CS * CH), x0 = cx * CS, z0 = cz * CS;
+    for (let lz = 0; lz < CS; lz++) for (let lx = 0; lx < CS; lx++) {
+      const h = heightAt(x0 + lx, z0 + lz);
+      for (let y = 0; y < h; y++) {
+        let id = 1;
+        if (y === 0) id = 15;
+        else if (y === h - 1) id = h <= SEA + 1 ? 16 : 6;
+        else if (y >= h - 4) id = 7;
+        else {
+          const r = hash(x0+lx, y*13 + z0+lz, SEED+12);
+          if (r > 0.97) id = 21;
+          else if (r > 0.94) id = 20;
+          else if (r > 0.92 && y < 10) id = 19;
+        }
+        data[bIdx(lx, y, lz)] = id;
+      }
+      for (let y = h; y < SEA; y++) data[bIdx(lx, y, lz)] = WATER;
+    }
+    for (let lz = 2; lz < CS - 2; lz++) for (let lx = 2; lx < CS - 2; lx++) {
+      const h = heightAt(x0 + lx, z0 + lz);
+      if (h > SEA + 1 && hash(x0 + lx, z0 + lz, SEED + 44) > 0.985) {
+        for (let i = 0; i < 4; i++) data[bIdx(lx, h + i, lz)] = 22;
+        for (let dy = -1; dy <= 1; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+          if (Math.abs(dx) + Math.abs(dz) <= 3 && h + 4 + dy < CH && data[bIdx(lx+dx, h+4+dy, lz+dz)] === AIR)
+            data[bIdx(lx+dx, h+4+dy, lz+dz)] = 38;
+        }
+      }
+    }
+    const c = { cx, cz, data, meshes: [], dirty: true };
+    chunks.set(k, c); return c;
+  }
+
+  const FACES = [
+    { d:[ 1,0,0], s:0.84, q:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]] },
+    { d:[-1,0,0], s:0.74, q:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]] },
+    { d:[0, 1,0], s:1.00, q:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]] },
+    { d:[0,-1,0], s:0.55, q:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]] },
+    { d:[0,0, 1], s:0.78, q:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]] },
+    { d:[0,0,-1], s:0.68, q:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]] },
+  ];
+  const TRI = [0,1,2,0,2,3], UV = [[0,0],[1,0],[1,1],[0,1]];
+  function buildMesh(c) {
+    for (const m of c.meshes) { scene.remove(m); m.geometry.dispose(); }
+    c.meshes = [];
+    const sB = { p:[], c:[], u:[] }, tB = { p:[], c:[], u:[] }, bx = c.cx * CS, bz = c.cz * CS;
+    for (let y = 0; y < CH; y++) for (let lz = 0; lz < CS; lz++) for (let lx = 0; lx < CS; lx++) {
+      const id = c.data[bIdx(lx, y, lz)]; if (id === AIR) continue;
+      const x = bx + lx, z = bz + lz, isW = id === WATER;
+      const def = isW ? null : blockMap.get(id);
+      const b = (isW || (def && def.trans)) ? tB : sB;
+      for (const f of FACES) {
+        const nid = getBlock(x + f.d[0], y + f.d[1], z + f.d[2]);
+        if (isOpaque(nid) || (nid === id && !isW) || (isW && nid === WATER)) continue;
+        const face = f.d[1] === 1 ? 'top' : f.d[1] === -1 ? 'bottom' : f.d[2] === 1 ? 'front' : 'side';
+        const t = isW ? BLOCK_DEFS.length : tileFor(id, face);
+        const u0 = t / NT, u1 = (t + 1) / NT;
+        for (const ti of TRI) {
+          const v = f.q[ti], uv = UV[ti];
+          b.p.push(x + v[0], y + v[1] - (isW && f.d[1] === 1 && v[1] === 1 ? 0.12 : 0), z + v[2]);
+          b.c.push(f.s, f.s, f.s);
+          b.u.push(u0 + (u1 - u0) * uv[0], uv[1]);
+        }
+      }
+    }
+    const push = (buf, mat) => {
+      if (!buf.p.length) return;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(buf.p, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(buf.c, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(buf.u, 2));
+      const m = new THREE.Mesh(g, mat); scene.add(m); c.meshes.push(m);
+    };
+    push(sB, solidMat); push(tB, transMat); c.dirty = false;
+  }
+  function streamChunks() {
+    const rd = PERF_LEVELS[perfIdx].rd, pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
+    let built = 0;
+    for (let dz = -rd; dz <= rd; dz++) for (let dx = -rd; dx <= rd; dx++) {
+      const c = genChunk(pcx + dx, pcz + dz);
+      if (c.dirty && built < 2) { buildMesh(c); built++; }
+    }
+    for (const [k, c] of chunks) {
+      if (Math.abs(c.cx - pcx) > rd + 1 || Math.abs(c.cz - pcz) > rd + 1) {
+        for (const m of c.meshes) { scene.remove(m); m.geometry.dispose(); }
+        chunks.delete(k);
+      }
+    }
+  }
+
+  function raycast(o, d, maxD = 6) {
+    let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
+    const sx = d.x>0?1:-1, sy = d.y>0?1:-1, sz = d.z>0?1:-1;
+    const dx = Math.abs(1/d.x), dy = Math.abs(1/d.y), dz = Math.abs(1/d.z);
+    let tx = d.x===0?Infinity:(d.x>0?(x+1-o.x)*dx:(o.x-x)*dx);
+    let ty = d.y===0?Infinity:(d.y>0?(y+1-o.y)*dy:(o.y-y)*dy);
+    let tz = d.z===0?Infinity:(d.z>0?(z+1-o.z)*dz:(o.z-z)*dz);
+    let nx=0, ny=0, nz=0, t=0;
+    while (t < maxD) {
+      if (tx<ty && tx<tz) { t=tx; tx+=dx; x+=sx; nx=-sx; ny=0; nz=0; }
+      else if (ty<tz)     { t=ty; ty+=dy; y+=sy; nx=0; ny=-sy; nz=0; }
+      else                { t=tz; tz+=dz; z+=sz; nx=0; ny=0; nz=-sz; }
+      const id = getBlock(x, y, z);
+      if (id !== AIR && id !== WATER) return { x, y, z, nx, ny, nz };
+    }
+    return null;
+  }
+
+  function collides(px, py, pz) {
+    const r = player.w / 2;
+    for (let y = Math.floor(py); y <= Math.floor(py + player.h - 0.01); y++)
+      for (let z = Math.floor(pz - r); z <= Math.floor(pz + r - 0.01); z++)
+        for (let x = Math.floor(px - r); x <= Math.floor(px + r - 0.01); x++)
+          if (isSolid(getBlock(x, y, z))) return true;
+    return false;
+  }
+  function updatePhysics(dt) {
+    const fly = creative && flying, speed = fly ? 10 : (keys['ShiftLeft'] ? 7 : 4.8);
+    const fwd = Math.max(-1, Math.min(1, (keys['KeyW']?1:0) - (keys['KeyS']?1:0) - stick.y));
+    const rgt = Math.max(-1, Math.min(1, (keys['KeyD']?1:0) - (keys['KeyA']?1:0) + stick.x));
+    let vx = -Math.sin(yaw)*fwd + Math.cos(yaw)*rgt, vz = -Math.cos(yaw)*fwd - Math.sin(yaw)*rgt;
+    const len = Math.hypot(vx, vz); if (len > 0) { vx = (vx/len)*speed; vz = (vz/len)*speed; }
+    player.vel.x = vx; player.vel.z = vz;
+    if (fly) player.vel.y = ((keys['Space']?1:0) - (keys['ShiftLeft']?1:0)) * 8;
+    else { player.vel.y = Math.max(player.vel.y - 28*dt, -35); if (keys['Space'] && player.onGround) { player.vel.y = 8.4; player.onGround = false; } }
+    if (!collides(player.pos.x + player.vel.x*dt, player.pos.y, player.pos.z)) player.pos.x += player.vel.x*dt;
+    if (!collides(player.pos.x, player.pos.y, player.pos.z + player.vel.z*dt)) player.pos.z += player.vel.z*dt;
+    if (!collides(player.pos.x, player.pos.y + player.vel.y*dt, player.pos.z)) { player.pos.y += player.vel.y*dt; player.onGround = false; }
+    else { if (player.vel.y < 0) player.onGround = true; player.vel.y = 0; }
+    if (player.pos.y < -10) { player.pos.set(8, heightAt(8,8)+2, 8); player.vel.set(0,0,0); }
+    camera.position.set(player.pos.x, player.pos.y + 1.58, player.pos.z);
+    camera.rotation.set(pitch, yaw, 0);
+  }
+
+  const dirVec = new THREE.Vector3();
+  function doBreak() {
+    dirVec.set(0,0,-1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit) setBlock(hit.x, hit.y, hit.z, AIR);
+  }
+  function doPlace() {
+    const item = hotbar[selSlot];
+    if (!item || item.type !== 'block') { showMsg('Holding a tool! Select a block.'); return; }
+    dirVec.set(0,0,-1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit) setBlock(hit.x + hit.nx, hit.y + hit.ny, hit.z + hit.nz, item.id);
+  }
+
+  function renderHotbar() {
+    const el = $('hotbar'); el.innerHTML = '';
+    hotbar.forEach((it, i) => {
+      const s = document.createElement('div');
+      s.className = 'slot' + (i === selSlot ? ' active' : '');
+      let imgSrc = '';
+      if (it.type === 'block') {
+        const b = blockMap.get(it.id);
+        imgSrc = getBlockIconUrl(b, BLOCK_DEFS.indexOf(b));
+      } else {
+        const t = toolMap.get(it.id);
+        imgSrc = t.iconUrl;
+      }
+      s.innerHTML = `<div class="key">${i + 1}</div><img class="slotImg" src="${imgSrc}" alt="">`;
+      s.addEventListener('pointerdown', e => { e.stopPropagation(); selSlot = i; renderHotbar(); });
+      el.appendChild(s);
+    });
+  }
+
+  function buildInv() {
+    const tG = $('toolGrid'), bG = $('blockGrid');
+    TOOL_DEFS.forEach(t => {
+      const d = document.createElement('div'); d.className = 'invItem';
+      d.innerHTML = `<img class="invIcon" src="${t.iconUrl}" alt=""><div class="invName">${t.name}</div>`;
+      d.onclick = () => { hotbar[selSlot] = { type: 'tool', id: t.id }; renderHotbar(); showMsg(`Selected ${t.name}`); toggleInv(false); };
+      tG.appendChild(d);
+    });
+    BLOCK_DEFS.forEach((b, idx) => {
+      const d = document.createElement('div'); d.className = 'invItem';
+      d.innerHTML = `<img class="invIcon" src="${getBlockIconUrl(b, idx)}" alt=""><div class="invName">${b.name}</div>`;
+      d.onclick = () => { hotbar[selSlot] = { type: 'block', id: b.id }; renderHotbar(); showMsg(`Selected ${b.name}`); toggleInv(false); };
+      bG.appendChild(d);
+    });
+  }
+
+  function toggleInv(open) {
+    if (!started) return;
+    invOpen = open;
+    if (open) { paused = false; editLayout = false; $('layoutPrompt').hidden = true; $('layoutBottomBar').hidden = true; document.exitPointerLock?.(); }
+    else if (!isTouch) canvas.requestPointerLock?.();
+    syncUI();
+  }
+
+  function showMsg(txt) {
+    const m = $('msg'); m.textContent = txt; m.classList.add('on');
+    clearTimeout(msgTimer); msgTimer = setTimeout(() => m.classList.remove('on'), 1500);
+  }
+  function cyclePerf() {
+    perfIdx = (perfIdx + 1) % PERF_LEVELS.length;
+    const p = PERF_LEVELS[perfIdx];
+    scene.fog.far = p.fog; scene.fog.near = p.fog * 0.4;
+    camera.far = p.fog + 2; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(p.pr);
+    showMsg(`Performance: ${p.name}`);
+    $('bFog').textContent = `Fog / FPS: ${p.name}`;
+  }
+  function syncUI() {
+    $('start').hidden = started;
+    $('pause').hidden = !(started && paused && !invOpen && !editLayout);
+    $('inv').hidden = !(started && invOpen);
+    $('hud').hidden = !started;
+    $('touch').hidden = !(started && !paused && !invOpen && isTouch);
+    $('tbFly').hidden = !creative;
+    $('layoutPrompt').hidden = !(started && editLayout);
+    $('layoutBottomBar').hidden = !(started && editLayout);
+  }
+  function startGame(isCr) {
+    creative = isCr; flying = false; started = true; paused = false; invOpen = false; editLayout = false;
+    player.pos.set(8.5, heightAt(8,8) + 1, 8.5); player.vel.set(0,0,0);
+    renderHotbar(); applyLayout(); syncUI();
+    if (!isTouch) canvas.requestPointerLock?.();
+  }
+
+  $('bStart').onclick = () => startGame(false);
+  $('bCreative').onclick = () => startGame(true);
+  $('bResume').onclick = () => { paused = false; syncUI(); if (!isTouch) canvas.requestPointerLock?.(); };
+  $('bFog').onclick = cyclePerf;
+  $('bPauseEdit').onclick = () => setEditMode(true);
+  $('bMenu').onclick = () => { started = false; paused = false; invOpen = false; editLayout = false; syncUI(); document.exitPointerLock?.(); };
+  $('bInvClose').onclick = () => toggleInv(false);
+
+  function changeSelectedScale(delta) {
+    if (!selectedCtrlBox) return;
+    const key = selectedCtrlBox.dataset.ctrl;
+    const next = Math.max(0.6, Math.min(1.75, +(customLayout[key].scale + delta).toFixed(2)));
+    customLayout[key].scale = next;
+    applyLayout();
+  }
+  $('sizeRange').addEventListener('input', e => {
+    if (!selectedCtrlBox) return;
+    customLayout[selectedCtrlBox.dataset.ctrl].scale = parseFloat(e.target.value);
+    applyLayout();
+  });
+  $('bSizeDown').onclick = () => changeSelectedScale(-0.1);
+  $('bSizeUp').onclick = () => changeSelectedScale(0.1);
+  $('bResetLayout').onclick = () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    customLayout = computeDefaultLayouts();
+    applyLayout();
+    showMsg('Default layout restored');
+  };
+  $('bDoneLayout').onclick = () => setEditMode(false);
+
+  let stickId = null, sCx = 0, sCy = 0, lookId = null, lX = 0, lY = 0;
+  let dragBox = null, dragPointerId = null, dragOffX = 0, dragOffY = 0;
+  const stickEl = $('stick'), knobEl = $('knob');
+
+  ctrlBoxes.forEach(box => {
+    box.addEventListener('pointerdown', e => {
+      if (!editLayout) return;
+      e.preventDefault();
+      e.stopPropagation();
+      selectedCtrlBox = box;
+      dragBox = box;
+      dragPointerId = e.pointerId;
+      const cfg = customLayout[box.dataset.ctrl];
+      dragOffX = e.clientX - cfg.x;
+      dragOffY = e.clientY - cfg.y;
+      box.setPointerCapture(e.pointerId);
+      applyLayout();
+    });
+    box.addEventListener('pointermove', e => {
+      if (!editLayout || dragBox !== box || e.pointerId !== dragPointerId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const key = box.dataset.ctrl;
+      customLayout[key].x = Math.max(4, Math.min(innerWidth - 36, e.clientX - dragOffX));
+      customLayout[key].y = Math.max(4, Math.min(innerHeight - 36, e.clientY - dragOffY));
+      applyLayout();
+    });
+    const endDrag = e => {
+      if (dragBox === box && e.pointerId === dragPointerId) {
+        dragBox = null;
+        dragPointerId = null;
+        saveLayout();
+      }
+    };
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+  });
+
+  stickEl.addEventListener('pointerdown', e => {
+    if (editLayout || stickId !== null) return; stickId = e.pointerId;
+    const r = stickEl.getBoundingClientRect(); sCx = r.left + r.width/2; sCy = r.top + r.height/2;
+    stickEl.setPointerCapture(e.pointerId);
+  });
+  stickEl.addEventListener('pointermove', e => {
+    if (editLayout || e.pointerId !== stickId) return;
+    const dx = e.clientX - sCx, dy = e.clientY - sCy, d = Math.hypot(dx, dy), maxR = 32, k = d > maxR ? maxR / d : 1;
+    knobEl.style.transform = `translate(${dx*k}px,${dy*k}px)`;
+    stick.x = (dx * k) / maxR; stick.y = (dy * k) / maxR;
+  });
+  const endStick = e => { if (e.pointerId === stickId) { stickId = null; stick.x = 0; stick.y = 0; knobEl.style.transform = ''; } };
+  stickEl.addEventListener('pointerup', endStick); stickEl.addEventListener('pointercancel', endStick);
+
+  const lookArea = $('lookArea');
+  lookArea.addEventListener('pointerdown', e => {
+    if (editLayout || lookId !== null) return; lookId = e.pointerId; lX = e.clientX; lY = e.clientY;
+    lookArea.setPointerCapture(e.pointerId);
+  });
+  lookArea.addEventListener('pointermove', e => {
+    if (editLayout || e.pointerId !== lookId || !started || paused || invOpen) return;
+    yaw -= (e.clientX - lX) * 0.0055; pitch = Math.max(-1.5, Math.min(1.5, pitch - (e.clientY - lY) * 0.0055));
+    lX = e.clientX; lY = e.clientY;
+  });
+  const endLook = e => { if (e.pointerId === lookId) lookId = null; };
+  lookArea.addEventListener('pointerup', endLook); lookArea.addEventListener('pointercancel', endLook);
+
+  $('tbJump').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); keys['Space'] = true; });
+  $('tbJump').addEventListener('pointerup', () => keys['Space'] = false);
+  $('tbJump').addEventListener('pointercancel', () => keys['Space'] = false);
+  $('tbCrouch').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); keys['ShiftLeft'] = true; });
+  $('tbCrouch').addEventListener('pointerup', () => keys['ShiftLeft'] = false);
+  $('tbCrouch').addEventListener('pointercancel', () => keys['ShiftLeft'] = false);
+  $('tbPlace').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); doPlace(); });
+  $('tbHit').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); doBreak(); });
+  $('tbInv').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); toggleInv(!invOpen); });
+  $('tbEdit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); setEditMode(!editLayout); });
+  $('tbPause').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); paused = true; syncUI(); });
+  $('tbFly').addEventListener('pointerdown', e => { if (editLayout) return; e.preventDefault(); flying = !flying; showMsg(flying ? 'Flight Enabled' : 'Flight Disabled'); });
+
+  document.addEventListener('pointerlockchange', () => {
+    if (isTouch || invOpen || editLayout) return;
+    const locked = document.pointerLockElement === canvas;
+    if (started && !locked) { paused = true; for (const k in keys) keys[k] = false; }
+    else if (locked) paused = false;
+    syncUI();
+  });
+  addEventListener('keydown', e => {
+    if (e.code === 'KeyE' && !e.repeat && started && !editLayout) { toggleInv(!invOpen); return; }
+    if (e.code === 'KeyF' && !e.repeat) cyclePerf();
+    if (invOpen || editLayout) return;
+    keys[e.code] = true;
+    if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10); if (n >= 1 && n <= 8) { selSlot = n - 1; renderHotbar(); } }
+    if (e.code === 'Space' && !e.repeat && creative && started && !paused) {
+      const now = performance.now(); if (now - lastSpace < 280) { flying = !flying; showMsg(flying ? 'Flight Enabled' : 'Flight Disabled'); }
+      lastSpace = now;
+    }
+  });
+  addEventListener('keyup', e => keys[e.code] = false);
+  addEventListener('mousemove', e => {
+    if (!started || paused || invOpen || editLayout || isTouch || document.pointerLockElement !== canvas) return;
+    yaw -= e.movementX * 0.0022; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.0022));
+  });
+  addEventListener('mousedown', e => {
+    if (!started || paused || invOpen || editLayout || isTouch || document.pointerLockElement !== canvas) return;
+    if (e.button === 0) doBreak(); else if (e.button === 2) doPlace();
+  });
+  addEventListener('wheel', e => { if (started && !paused && !invOpen) { selSlot = (selSlot + (e.deltaY > 0 ? 1 : 7)) % 8; renderHotbar(); } });
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  // ===================== BED + DAY/NIGHT =====================
+  const BED_H = 9 / 16, DAY_LEN = 600; // one full day = 600 s
+  const beds = [];
+  let spawnBed = null, dayTime = 0;
+
+  // --- icon, hotbar, inventory ---
+  const bedIcon = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const g = cv.getContext('2d');
+    const r = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    r('#6c4a26', 3, 22, 4, 6); r('#6c4a26', 25, 22, 4, 6);
+    r('#b58d52', 2, 19, 28, 4);
+    r('#b3262b', 2, 11, 28, 8);
+    r('#f1f1f1', 21, 9, 9, 6);
+    return cv.toDataURL();
+  })();
+  toolMap.set('bed', { iconUrl: bedIcon });
+  hotbar[0] = { type: 'tool', id: 'bed' };
+  renderHotbar();
+
+  const bedItem = document.createElement('div');
+  bedItem.className = 'invItem';
+  bedItem.innerHTML = `<img class="invIcon" src="${bedIcon}" alt=""><div class="invName">Bed</div>`;
+  bedItem.onclick = () => { hotbar[selSlot] = { type: 'tool', id: 'bed' }; renderHotbar(); showMsg('Selected Bed'); toggleInv(false); };
+  $('blockGrid').prepend(bedItem);
+
+  // lets the hotbar be tapped on touch screens
+  $('hud').style.zIndex = 13;
+
+  // --- model ---
+  const shades = hex => [0.84, 0.74, 1, 0.55, 0.78, 0.68].map(s => {
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(s) });
+    m.userData.base = m.color.clone();
+    return m;
+  });
+  const bedMats = { wood: shades('#b58d52'), leg: shades('#6c4a26'), red: shades('#b3262b'), white: shades('#f1f1f1') };
+
+  function makeBedMesh(b) {
+    const g = new THREE.Group();
+    const box = (mat, w, h, d, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bedMats[mat]);
+      m.position.set(x, y + h / 2, z); g.add(m);
+    };
+    for (const x of [-0.9, 0.9]) for (const z of [-0.4, 0.4]) box('leg', 0.2, 0.19, 0.2, x, 0, z);
+    box('wood', 2, 0.12, 1, 0, 0.19, 0);
+    box('red', 1.98, 0.25, 0.98, 0, 0.31, 0);
+    box('white', 0.45, 0.07, 0.8, 0.7, 0.55, 0);
+    g.position.set(b.x + 0.5 + b.dx * 0.5, b.y, b.z + 0.5 + b.dz * 0.5);
+    g.rotation.y = Math.atan2(-b.dz, b.dx); // pillow points away from you
+    scene.add(g);
+    return g;
+  }
+
+  // --- helpers ---
+  const bedMin = b => [Math.min(b.x, b.x + b.dx), b.y, Math.min(b.z, b.z + b.dz)];
+  const bedMax = b => [Math.max(b.x, b.x + b.dx) + 1, b.y + BED_H, Math.max(b.z, b.z + b.dz) + 1];
+  const bedAt = (x, y, z) => beds.find(b => b.y === y &&
+    ((b.x === x && b.z === z) || (b.x + b.dx === x && b.z + b.dz === z)));
+
+  function overlapsPlayer(px, py, pz, min, max) {
+    const r = player.w / 2;
+    return px + r > min[0] && px - r < max[0] && py + player.h > min[1] && py < max[1] && pz + r > min[2] && pz - r < max[2];
+  }
+
+  function rayBox(o, d, min, max) {
+    let near = -Infinity, far = Infinity, axis = 0;
+    const oa = [o.x, o.y, o.z], da = [d.x, d.y, d.z];
+    for (let i = 0; i < 3; i++) {
+      let a = (min[i] - oa[i]) / da[i], c = (max[i] - oa[i]) / da[i];
+      if (a > c) [a, c] = [c, a];
+      if (a > near) { near = a; axis = i; }
+      far = Math.min(far, c);
+    }
+    if (near > far || far < 0) return null;
+    const n = [0, 0, 0]; n[axis] = da[axis] > 0 ? -1 : 1;
+    return { t: near, n };
+  }
+
+  // --- aiming and collision include beds ---
+  const baseRaycast = raycast;
+  raycast = (o, d, maxD = 6) => {
+    let best = baseRaycast(o, d, maxD), bestT = maxD;
+    if (best) {
+      const h = rayBox(o, d, [best.x, best.y, best.z], [best.x + 1, best.y + 1, best.z + 1]);
+      if (h) bestT = h.t;
+    }
+    for (const b of beds) {
+      const min = bedMin(b), max = bedMax(b), h = rayBox(o, d, min, max);
+      if (!h || h.t >= bestT) continue;
+      bestT = h.t;
+      const cell = (v, i) => Math.max(min[i], Math.min(Math.ceil(max[i]) - 1, Math.floor(v + d.getComponent(i) * h.t)));
+      best = { x: cell(o.x, 0), y: b.y, z: cell(o.z, 2), nx: h.n[0], ny: h.n[1], nz: h.n[2], bed: b };
+    }
+    return best;
+  };
+
+  const baseCollides = collides;
+  collides = (px, py, pz) => baseCollides(px, py, pz) || beds.some(b => overlapsPlayer(px, py, pz, bedMin(b), bedMax(b)));
+
+  // --- place, sleep, break ---
+  function placeBed(hit) {
+    const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    const dx = Math.abs(fx) > Math.abs(fz) ? Math.sign(fx) : 0;
+    const dz = dx ? 0 : Math.sign(fz);
+    const b = { x, y, z, dx, dz };
+    const free = [[x, z], [x + dx, z + dz]].every(([cx, cz]) =>
+      getBlock(cx, y, cz) === AIR && isSolid(getBlock(cx, y - 1, cz)) && !bedAt(cx, y, cz));
+    if (!free) { showMsg('Bed needs 2 free spaces on solid ground'); return; }
+    if (overlapsPlayer(player.pos.x, player.pos.y, player.pos.z, bedMin(b), bedMax(b))) { showMsg('Step back a little'); return; }
+    b.mesh = makeBedMesh(b);
+    beds.push(b);
+  }
+
+  const fade = document.createElement('div');
+  fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:20';
+  document.body.appendChild(fade);
+  let sleeping = false;
+
+  function useBed(b) {
+    spawnBed = b;
+    const phase = dayTime / DAY_LEN;
+    if (phase < 0.5 || phase > 0.95) { showMsg('Spawn point set. Sleep only at night'); return; }
+    if (sleeping) return;
+    sleeping = true; fade.style.opacity = 1;
+    setTimeout(() => {
+      dayTime = 0; fade.style.opacity = 0; sleeping = false;
+      showMsg('Good morning! Spawn point set');
+    }, 1200);
+  }
+
+  const baseDoPlace = doPlace;
+  doPlace = () => {
+    dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit && hit.bed) { useBed(hit.bed); return; }
+    const item = hotbar[selSlot];
+    if (item && item.id === 'bed') { if (hit) placeBed(hit); return; }
+    if (hit && bedAt(hit.x + hit.nx, hit.y + hit.ny, hit.z + hit.nz)) return;
+    baseDoPlace();
+  };
+
+  function removeBed(b) {
+    scene.remove(b.mesh);
+    b.mesh.children.forEach(m => m.geometry.dispose());
+    beds.splice(beds.indexOf(b), 1);
+    if (spawnBed === b) spawnBed = null;
+  }
+
+  const baseDoBreak = doBreak;
+  doBreak = () => {
+    dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (!hit) return;
+    if (hit.bed) { removeBed(hit.bed); return; }
+    baseDoBreak();
+    // a bed falls apart if the ground under it is broken
+    for (const b of [...beds]) {
+      const under = (x, z) => x === hit.x && b.y - 1 === hit.y && z === hit.z;
+      if (under(b.x, b.z) || under(b.x + b.dx, b.z + b.dz)) removeBed(b);
+    }
+  };
+
+  // --- spawn at your bed when you start again from the menu ---
+  const baseStartGame = startGame;
+  startGame = isCr => {
+    baseStartGame(isCr);
+    if (!spawnBed) return;
+    const cx = Math.floor(spawnBed.x / CS), cz = Math.floor(spawnBed.z / CS);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) genChunk(cx + dx, cz + dz);
+    player.pos.set(spawnBed.x + 0.5, spawnBed.y + BED_H + 0.01, spawnBed.z + 0.5);
+  };
+
+  // --- day / night ---
+  const daySky = new THREE.Color(0x8fd0ff), nightSky = new THREE.Color(0x0b1026);
+  function applyLight() {
+    const p = dayTime / DAY_LEN;
+    const night = p < 0.45 ? 0 : p < 0.55 ? (p - 0.45) * 10 : p < 0.9 ? 1 : (1 - p) * 10;
+    const light = 1 - 0.65 * night;
+    solidMat.color.setScalar(light);
+    transMat.color.setScalar(light);
+    Object.values(bedMats).flat().forEach(m => m.color.copy(m.userData.base).multiplyScalar(light));
+    scene.background.copy(daySky).lerp(nightSky, night);
+    scene.fog.color.copy(scene.background);
+  }
+
+  const baseUpdatePhysics = updatePhysics;
+  updatePhysics = dt => {
+    dayTime = (dayTime + dt) % DAY_LEN;
+    applyLight();
+    baseUpdatePhysics(dt);
+  };
+  // =================== END BED + DAY/NIGHT ===================
+
+  // ===================== CHESTS + SAVED WORLD EDITS =====================
+  // remember changed blocks so they survive chunk unloading
+  const edits = new Map();
+  const baseSetBlock = setBlock;
+  setBlock = (x, y, z, id) => {
+    if (!baseSetBlock(x, y, z, id)) return false;
+    const cx = Math.floor(x / CS), cz = Math.floor(z / CS), k = cKey(cx, cz);
+    if (!edits.has(k)) edits.set(k, new Map());
+    edits.get(k).set(bIdx(x - cx * CS, y, z - cz * CS), id);
+    return true;
+  };
+  const baseGenChunk = genChunk;
+  genChunk = (cx, cz) => {
+    const k = cKey(cx, cz), fresh = !chunks.has(k), c = baseGenChunk(cx, cz);
+    if (fresh && edits.has(k)) for (const [i, id] of edits.get(k)) c.data[i] = id;
+    return c;
+  };
+
+  const CHEST = 49, chests = new Map();
+  let openChest = null;
+
+  const itemInfo = it => {
+    if (it.type === 'block') {
+      const b = blockMap.get(it.id);
+      return { name: b.name, icon: getBlockIconUrl(b, BLOCK_DEFS.indexOf(b)) };
+    }
+    return { name: it.id === 'bed' ? 'Bed' : toolMap.get(it.id).name, icon: toolMap.get(it.id).iconUrl };
+  };
+
+  // hotbar slots can now be empty
+  renderHotbar = () => {
+    const el = $('hotbar'); el.innerHTML = '';
+    hotbar.forEach((it, i) => {
+      const s = document.createElement('div');
+      s.className = 'slot' + (i === selSlot ? ' active' : '');
+      s.innerHTML = `<div class="key">${i + 1}</div>` + (it ? `<img class="slotImg" src="${itemInfo(it).icon}" alt="">` : '');
+      s.addEventListener('pointerdown', e => { e.stopPropagation(); selSlot = i; renderHotbar(); });
+      el.appendChild(s);
+    });
+  };
+
+  const chestScreen = document.createElement('div');
+  chestScreen.className = 'screen';
+  chestScreen.hidden = true;
+  chestScreen.innerHTML = `<div id="chestPanel">
+      <div class="invTitle">Chest (tap to take)</div><div id="chestGrid" class="cGrid"></div>
+      <div class="invTitle">Your hotbar (tap to store)</div><div id="chestHot" class="cGrid"></div>
+    </div><button class="alt">Close (E)</button>`;
+  document.body.appendChild(chestScreen);
+  chestScreen.querySelector('button').onclick = () => toggleInv(false);
+
+  function renderChest() {
+    const fill = (id, list, onTap) => {
+      const g = $(id); g.innerHTML = '';
+      list.forEach((it, i) => {
+        const d = document.createElement('div');
+        d.className = 'cSlot';
+        if (it) {
+          const info = itemInfo(it);
+          d.title = info.name;
+          d.innerHTML = `<img src="${info.icon}" alt="${info.name}">`;
+          d.onclick = () => { onTap(i); renderChest(); renderHotbar(); };
+        }
+        g.appendChild(d);
+      });
+    };
+    const move = (from, to, i, fullMsg) => {
+      const j = to.findIndex(v => !v);
+      if (j < 0) { showMsg(fullMsg); return; }
+      to[j] = from[i]; from[i] = null;
+    };
+    fill('chestGrid', openChest, i => {
+      if (hotbar.includes(null)) move(openChest, hotbar, i);
+      else [openChest[i], hotbar[selSlot]] = [hotbar[selSlot], openChest[i]]; // hotbar full: swap
+    });
+    fill('chestHot', hotbar, i => move(hotbar, openChest, i, 'Chest is full'));
+  }
+
+  const baseSyncUI = syncUI;
+  syncUI = () => {
+    baseSyncUI();
+    chestScreen.hidden = !(started && openChest);
+    if (openChest) $('inv').hidden = true;
+  };
+  const baseToggleInv = toggleInv;
+  toggleInv = open => { openChest = null; baseToggleInv(open); };
+
+  const useDoPlace = doPlace;
+  doPlace = () => {
+    dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit && !hit.bed && getBlock(hit.x, hit.y, hit.z) === CHEST) {
+      const k = `${hit.x},${hit.y},${hit.z}`;
+      if (!chests.has(k)) chests.set(k, Array(27).fill(null));
+      openChest = chests.get(k);
+      for (const key in keys) keys[key] = false;
+      invOpen = true;
+      document.exitPointerLock?.();
+      renderChest(); syncUI();
+      return;
+    }
+    useDoPlace();
+  };
+
+  const useDoBreak = doBreak;
+  doBreak = () => {
+    dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit && !hit.bed && getBlock(hit.x, hit.y, hit.z) === CHEST) {
+      const k = `${hit.x},${hit.y},${hit.z}`;
+      if (chests.get(k)?.some(Boolean)) { showMsg('Empty the chest first'); return; }
+      chests.delete(k);
+    }
+    useDoBreak();
+  };
+  // ================= END CHESTS =================
+
+  // ===================== STUCK-IN-BLOCK FIX =====================
+  // 1) a block can't be placed where you are standing
+  const safeDoPlace = doPlace;
+  doPlace = () => {
+    const item = hotbar[selSlot];
+    if (item && item.type === 'block') {
+      dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+      const hit = raycast(camera.position, dirVec, 6);
+      if (hit && !hit.bed && getBlock(hit.x, hit.y, hit.z) !== CHEST) {
+        const p = [hit.x + hit.nx, hit.y + hit.ny, hit.z + hit.nz];
+        if (overlapsPlayer(player.pos.x, player.pos.y, player.pos.z, p, p.map(v => v + 1))) return;
+      }
+    }
+    safeDoPlace();
+  };
+  // 2) the block your head is inside can be aimed at and broken
+  const outerRaycast = raycast;
+  raycast = (o, d, maxD) => {
+    const x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
+    if (isSolid(getBlock(x, y, z))) return { x, y, z, nx: 0, ny: 0, nz: 0 };
+    return outerRaycast(o, d, maxD);
+  };
+  // 3) if you still end up inside something, you are pushed up and out
+  const safePhysics = updatePhysics;
+  updatePhysics = dt => {
+    if (collides(player.pos.x, player.pos.y, player.pos.z)) {
+      let y = Math.floor(player.pos.y) + 1;
+      while (y < CH && collides(player.pos.x, y + 0.01, player.pos.z)) y++;
+      player.pos.y = y + 0.01;
+      player.vel.y = 0;
+    }
+    safePhysics(dt);
+  };
+
+  // ===================== CRAFTING TABLE =====================
+  function itemArt(rows, colors) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const g = cv.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((c, x) => {
+      if (colors[c]) { g.fillStyle = colors[c]; g.fillRect(x * 4, y * 4, 4, 4); }
+    }));
+    return cv.toDataURL();
+  }
+  const ingot = ['........','........','...aaaa.','..aaaab.','.aaaabb.','.bbbbb..','........','........'];
+  const gem = ['........','..aaaa..','.aaaaab.','.aaaabb.','..aabb..','...bb...','........','........'];
+  [
+    ['stick', 'Stick', ['......a.','.....ab.','....ab..','...ab...','..ab....','.ab.....','ab......','........'], '#a9793f', '#5c3a18'],
+    ['iron', 'Iron Ingot', ingot, '#e2e8f0', '#8b939c'],
+    ['gold', 'Gold Ingot', ingot, '#fadb45', '#b8861a'],
+    ['diamond', 'Diamond', gem, '#6ff0e8', '#1f9c96'],
+    ['coal', 'Coal', gem, '#44464c', '#1b1c20'],
+  ].forEach(([id, name, art, a, b]) => toolMap.set(id, { name, iconUrl: itemArt(art, { a, b }) }));
+  toolMap.get('bed').name = 'Bed';
+
+  const B = id => ({ type: 'block', id }), I = id => ({ type: 'tool', id });
+  const recipes = [];
+  // rows use letters, '.' = empty
+  const add = (rows, keyMap, out) => recipes.push({ rows, keyMap, out });
+  [[22, 9], [23, 10], [24, 11]].forEach(([log, plank]) => add(['L'], { L: B(log) }, B(plank)));
+  const P = B(9), S = I('stick');
+  add(['P', 'P'], { P }, S);
+  add(['PP', 'PP'], { P }, B(48));
+  add(['PPP', 'P.P', 'PPP'], { P }, B(49));
+  add(['CCC', 'C.C', 'CCC'], { C: B(8) }, B(40));
+  add(['WWW', 'PPP'], { W: B(30), P }, I('bed'));
+  add(['SS', 'SS'], { S: B(16) }, B(29));
+  [[20, 'iron'], [19, 'gold'], [41, 'diamond'], [21, 'coal']].forEach(([ore, item]) => add(['O'], { O: B(ore) }, I(item)));
+  [['iron', 46], ['gold', 47], ['diamond', 45], ['coal', 42]].forEach(([item, block]) => add(['MMM', 'MMM', 'MMM'], { M: I(item) }, B(block)));
+  const shapes = { sword: ['M', 'M', 'S'], pickaxe: ['MMM', '.S.', '.S.'], axe: ['MM', 'MS', '.S'], hoe: ['MM', '.S', '.S'], shovel: ['M', 'S', 'S'] };
+  [['wooden', P], ['stone', B(8)], ['iron', I('iron')], ['golden', I('gold')], ['diamond', I('diamond')]].forEach(([mat, M]) => {
+    for (const kind in shapes) add(shapes[kind], { M, S }, I(`${mat}_${kind}`));
+  });
+
+  // any plank works as a plank
+  const ident = it => !it ? '.' : it.type === 'block' && it.id >= 9 && it.id <= 14 ? 'plank' : `${it.type}:${it.id}`;
+  function trim(rows) {
+    let r = rows.filter(row => row.some(c => c !== '.'));
+    if (!r.length) return '';
+    const used = r[0].map((_, x) => r.some(row => row[x] !== '.'));
+    const a = used.indexOf(true), b = used.lastIndexOf(true);
+    return r.map(row => row.slice(a, b + 1).join(',')).join('/');
+  }
+  recipes.forEach(r => {
+    const g = r.rows.map(row => [...row].map(c => ident(r.keyMap[c])));
+    r.sig = [trim(g), trim(g.map(row => [...row].reverse()))];
+  });
+
+  const CRAFT = 48;
+  const grid = Array(9).fill(null);
+  let craftOpen = false, brush = null;
+  const findRecipe = () => {
+    const sig = trim([0, 3, 6].map(i => grid.slice(i, i + 3).map(ident)));
+    return sig ? recipes.find(r => r.sig.includes(sig)) : null;
+  };
+
+  const craftScreen = document.createElement('div');
+  craftScreen.className = 'screen';
+  craftScreen.hidden = true;
+  craftScreen.innerHTML = `<div id="craftPanel">
+      <div class="craftLeft">
+        <div class="invTitle">Crafting Table</div>
+        <div class="craftRow"><div id="craftGrid"></div><b>➜</b><div id="craftOut" class="cSlot"></div></div>
+        <div class="invTitle">Materials: pick one, then tap a square</div><div id="craftMats"></div>
+        <button class="alt">Close (E)</button>
+      </div>
+      <div class="craftRight"><div class="invTitle">Recipes (tap to fill)</div><div id="craftBook" class="cGrid"></div></div>
+    </div>`;
+  document.body.appendChild(craftScreen);
+  craftScreen.querySelector('button').onclick = () => toggleInv(false);
+
+  function cell(it, onTap, extra = '') {
+    const d = document.createElement('div');
+    d.className = 'cSlot' + extra;
+    if (it) {
+      const info = itemInfo(it);
+      d.title = info.name;
+      d.innerHTML = `<img src="${info.icon}" alt="${info.name}">`;
+    }
+    if (onTap) d.onclick = onTap;
+    return d;
+  }
+  const mats = [B(9), B(22), B(23), B(24), B(8), B(30), B(16), B(20), B(19), B(41), B(21), S, I('iron'), I('gold'), I('diamond'), I('coal')];
+
+  function renderCraft() {
+    $('craftGrid').replaceChildren(...grid.map((it, i) => cell(it, () => {
+      grid[i] = brush && ident(grid[i]) !== ident(brush) ? brush : null; // tap again to remove
+      renderCraft();
+    })));
+    $('craftMats').replaceChildren(...mats.map(m => cell(m, () => { brush = m; renderCraft(); }, brush === m ? ' picked' : '')));
+    const r = findRecipe(), out = $('craftOut');
+    out.innerHTML = r ? `<img src="${itemInfo(r.out).icon}" alt="">` : '';
+    out.onclick = r ? () => {
+      let j = hotbar.findIndex(v => !v);
+      if (j < 0) j = selSlot;
+      hotbar[j] = { ...r.out };
+      grid.fill(null);
+      renderHotbar(); renderCraft();
+      showMsg(`Crafted ${itemInfo(r.out).name}`);
+    } : null;
+  }
+  $('craftBook').replaceChildren(...recipes.map(r => cell(r.out, () => {
+    grid.fill(null);
+    r.rows.forEach((row, y) => [...row].forEach((c, x) => { grid[y * 3 + x] = r.keyMap[c] || null; }));
+    renderCraft();
+  })));
+  // the message has to show above this screen
+  craftScreen.appendChild(Object.assign(document.createElement('div'), { id: 'craftNote' }));
+  const baseShowMsg = showMsg;
+  showMsg = txt => { baseShowMsg(txt); $('craftNote').textContent = craftOpen ? txt : ''; };
+
+  const craftSync = syncUI;
+  syncUI = () => {
+    craftSync();
+    craftScreen.hidden = !(started && craftOpen);
+    if (craftOpen) $('inv').hidden = true;
+  };
+  const craftToggle = toggleInv;
+  toggleInv = open => { craftOpen = false; grid.fill(null); $('craftNote').textContent = ''; craftToggle(open); };
+
+  const craftPlace = doPlace;
+  doPlace = () => {
+    dirVec.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const hit = raycast(camera.position, dirVec, 6);
+    if (hit && !hit.bed && getBlock(hit.x, hit.y, hit.z) === CRAFT) {
+      craftOpen = true; invOpen = true;
+      for (const key in keys) keys[key] = false;
+      document.exitPointerLock?.();
+      renderCraft(); syncUI();
+      return;
+    }
+    craftPlace();
+  };
+  // ================= END CRAFTING =================
+
+  // ================= BAG INVENTORY =================
+  const bag = Array(25).fill(null), small = Array(4).fill(null);
+  let tab = 'bag', held = null; // held: { list, i }
+  const tabs = [['find', '🔍', 'All recipes'], ['blocks', B(1), 'Blocks'], ['tools', { type: 'tool', id: 'diamond_sword' }, 'Tools'],
+    ['misc', { type: 'tool', id: 'bed' }, 'Items'], ['bag', B(CHEST), 'Inventory']];
+  tabs.forEach(([key, pic, name]) => {
+    const b = document.createElement('button');
+    b.dataset.tab = key; b.title = name;
+    b.innerHTML = typeof pic === 'string' ? pic : `<img src="${itemInfo(pic).icon}" alt="${name}">`;
+    b.onclick = () => { tab = key; held = null; renderBag(); };
+    $('bagTabs').appendChild(b);
+  });
+
+  // tap an item, then tap a slot to move or swap it
+  function slot(list, i) {
+    return cell(list[i], () => {
+      if (held) {
+        const a = held.list[held.i];
+        held.list[held.i] = list[i]; list[i] = a; held = null;
+      } else if (list[i]) held = { list, i };
+      if (list === hotbar) selSlot = i;
+      renderHotbar(); renderBag();
+    }, held && held.list === list && held.i === i ? ' picked' : '');
+  }
+  function addItem(it) {
+    const list = hotbar.includes(null) ? hotbar : bag;
+    const j = list.indexOf(null);
+    if (j < 0) { hotbar[selSlot] = { ...it }; } else list[j] = { ...it };
+    renderHotbar(); renderBag(); showMsg(`Got ${itemInfo(it).name}`);
+  }
+  const fits = r => r.rows.length <= 2 && r.rows.every(row => row.length <= 2);
+
+  function renderBag() {
+    for (const b of $('bagTabs').querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === tab);
+    $('bagTitle').textContent = tabs.find(t => t[0] === tab)[2];
+    $('bagFind').hidden = tab !== 'find';
+    let cells;
+    if (tab === 'bag') cells = bag.map((_, i) => slot(bag, i));
+    else if (tab === 'find') {
+      const q = $('bagFind').value.toLowerCase();
+      cells = recipes.filter(r => fits(r) && itemInfo(r.out).name.toLowerCase().includes(q)).map(r => cell(r.out, () => {
+        small.fill(null);
+        r.rows.forEach((row, y) => [...row].forEach((c, x) => { small[y * 2 + x] = r.keyMap[c] || null; }));
+        renderBag();
+      }));
+    } else {
+      const all = tab === 'blocks' ? BLOCK_DEFS.map(b => B(b.id))
+        : tab === 'tools' ? TOOL_DEFS.map(t => ({ type: 'tool', id: t.id }))
+        : [{ type: 'tool', id: 'bed' }, S, I('iron'), I('gold'), I('diamond'), I('coal')];
+      cells = all.map(it => cell(it, () => addItem(it)));
+    }
+    $('bagList').replaceChildren(...cells);
+    $('bagGrid').replaceChildren(...small.map((it, i) => cell(it, () => {
+      if (held) { small[i] = { ...held.list[held.i] }; held = null; } else small[i] = null;
+      renderBag();
+    })));
+    const sig = trim([0, 2].map(i => small.slice(i, i + 2).map(ident)));
+    const r = sig ? recipes.find(x => x.sig.includes(sig)) : null;
+    const out = $('bagOut');
+    out.innerHTML = r ? `<img src="${itemInfo(r.out).icon}" alt="">` : '';
+    out.onclick = r ? () => { small.fill(null); addItem(r.out); } : null;
+    $('bagBar').replaceChildren(...hotbar.map((_, i) => slot(hotbar, i)));
+  }
+  $('bagFind').oninput = renderBag;
+  $('bagFind').onkeydown = e => e.stopPropagation();
+  const bagSync = syncUI;
+  syncUI = () => {
+    bagSync();
+    if ($('inv').hidden) { held = null; small.fill(null); } else renderBag();
+  };
+  // ================= END BAG =================
+
+  buildInv(); renderHotbar(); loadLayout();
+
+  let last = performance.now(), frames = 0, fpsTimer = last;
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    frames++;
+    if (now - fpsTimer >= 500) { $('fps').textContent = `FPS: ${Math.round(frames * 1000 / (now - fpsTimer))}`; frames = 0; fpsTimer = now; }
+    if (started && !paused && !invOpen && !editLayout) {
+      updatePhysics(dt);
+      dirVec.set(0,0,-1).applyQuaternion(camera.quaternion);
+      const hit = raycast(camera.position, dirVec, 6);
+      if (hit) { hl.visible = true; hl.position.set(hit.x+0.5, hit.y+0.5, hit.z+0.5); } else hl.visible = false;
+      $('info').textContent = `${creative?'Creative':'Survival'}${flying?' (Flying)':''} | ${PERF_LEVELS[perfIdx].name} | E: Inventory`;
+    } else if (!started) {
+      const t = now * 0.0001;
+      camera.position.set(8 + Math.cos(t)*24, 24, 8 + Math.sin(t)*24);
+      camera.lookAt(8, 12, 8);
+    }
+    streamChunks();
+    renderer.render(scene, camera);
+  }
+  animate(last);
+})();
+</script>
+</body>
+</html>
